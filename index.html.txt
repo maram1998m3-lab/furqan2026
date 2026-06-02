@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام قياس الإداري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f8f7f5; color: #333; }
+        .text-maroon { color: #730c25; }
+        .bg-maroon { background-color: #730c25; }
+        .border-maroon { border-color: #730c25; }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
+        .input-style { background-color: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
+        .input-style:focus { outline: none; border-color: #730c25; ring: 2px solid #730c2520; }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <div id="auth-screen" class="flex flex-col items-center justify-center min-h-screen p-6">
+        <div class="bg-white p-8 rounded-lg card-shadow border border-stone-100 w-full max-w-md text-center">
+            <img src="https://pbs.twimg.com/profile_images/1573906872956063745/3LnHPkhq_400x400.png" alt="Logo" class="w-24 h-24 mx-auto mb-6">
+            <h1 class="text-2xl font-bold mb-2 text-maroon">نظام قياس الإداري</h1>
+            <p class="text-stone-500 text-sm mb-8">يرجى تسجيل الدخول للوصول للوحة التحكم</p>
+            
+            <input type="password" id="password-input" placeholder="كلمة المرور" class="w-full input-style mb-4 text-center">
+            <button onclick="window.checkPassword()" class="w-full bg-maroon text-white py-3 rounded-lg font-bold hover:opacity-90 transition-all">دخول النظام</button>
+            <p id="error-msg" class="text-red-600 mt-4 hidden text-sm font-semibold">كلمة المرور غير صحيحة</p>
+        </div>
+    </div>
+
+    <div id="app-screen" class="hidden min-h-screen">
+        <nav class="bg-white border-b border-stone-200 p-4 sticky top-0 z-10">
+            <div class="container mx-auto flex items-center justify-between px-4">
+                <div class="flex items-center gap-3">
+                    <img src="https://pbs.twimg.com/profile_images/1573906872956063745/3LnHPkhq_400x400.png" class="w-10 h-10">
+                    <h1 class="text-lg font-bold text-maroon">نظام قياس الإداري</h1>
+                </div>
+                <button onclick="location.reload()" class="text-sm bg-stone-100 px-4 py-2 rounded-lg text-stone-600 hover:bg-stone-200">خروج</button>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <section class="bg-white p-6 rounded-lg border border-stone-200 card-shadow">
+                <h2 class="text-lg font-bold mb-4 text-maroon border-b border-stone-100 pb-2">بطاقات قياس</h2>
+                <div class="list-container space-y-2" id="list-بطاقات قياس"></div>
+                <button onclick="window.openModal('بطاقات قياس')" class="mt-4 w-full bg-stone-50 border border-stone-200 text-stone-500 py-2 rounded-lg text-sm hover:border-maroon hover:text-maroon transition-all">+ إضافة عنصر</button>
+            </section>
+
+            <section class="bg-white p-6 rounded-lg border border-stone-200 card-shadow">
+                <h2 class="text-lg font-bold mb-4 text-maroon border-b border-stone-100 pb-2">كشف حضور اللجنة</h2>
+                <div class="list-container space-y-2" id="list-كشف حضور اللجنة"></div>
+                <button onclick="window.openModal('كشف حضور اللجنة')" class="mt-4 w-full bg-stone-50 border border-stone-200 text-stone-500 py-2 rounded-lg text-sm hover:border-maroon hover:text-maroon transition-all">+ إضافة عنصر</button>
+            </section>
+
+            <section class="bg-white p-6 rounded-lg border border-stone-200 card-shadow">
+                <h2 class="text-lg font-bold mb-4 text-maroon border-b border-stone-100 pb-2">نتائج اختبار قياس</h2>
+                <div class="list-container space-y-2" id="list-نتائج اختبار قياس"></div>
+                <button onclick="window.openModal('نتائج اختبار قياس')" class="mt-4 w-full bg-stone-50 border border-stone-200 text-stone-500 py-2 rounded-lg text-sm hover:border-maroon hover:text-maroon transition-all">+ إضافة عنصر</button>
+            </section>
+
+            <section class="bg-white p-6 rounded-lg border border-stone-200 card-shadow">
+                <h2 class="text-lg font-bold mb-4 text-maroon border-b border-stone-100 pb-2">إضافة أخرى</h2>
+                <div class="list-container space-y-2" id="list-إضافة أخرى"></div>
+                <button onclick="window.openModal('إضافة أخرى')" class="mt-4 w-full bg-stone-50 border border-stone-200 text-stone-500 py-2 rounded-lg text-sm hover:border-maroon hover:text-maroon transition-all">+ إضافة عنصر</button>
+            </section>
+        </div>
+    </div>
+
+    <div id="modal" class="hidden fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-lg w-full max-w-sm border border-stone-200 card-shadow">
+            <h3 class="text-lg font-bold mb-4 text-maroon">إضافة محتوى جديد</h3>
+            
+            <div class="flex gap-2 mb-4 bg-stone-100 p-1 rounded-lg">
+                <button id="tab-link" onclick="window.setMode('link')" class="flex-1 py-2 rounded-md text-xs font-bold bg-white text-maroon shadow-sm">رابط</button>
+                <button id="tab-file" onclick="window.setMode('file')" class="flex-1 py-2 rounded-md text-xs font-medium text-stone-500">ملف</button>
+            </div>
+
+            <input type="text" id="item-title" placeholder="عنوان العنصر" class="w-full input-style mb-3">
+            <div id="input-container">
+                <input type="text" id="item-url" placeholder="أدخل الرابط (http://...)" class="w-full input-style mb-4">
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="window.saveItem()" class="flex-[2] bg-maroon text-white py-2 rounded-lg font-bold">حفظ</button>
+                <button onclick="window.closeModal()" class="flex-1 bg-stone-100 text-stone-600 py-2 rounded-lg font-bold">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        const firebaseConfig = { apiKey: "demo", authDomain: "demo.firebaseapp.com", projectId: "demo" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const appId = '__app_id_1447';
+
+        let currentCategory = "";
+        let mode = 'link';
+
+        window.setMode = (m) => {
+            mode = m;
+            const container = document.getElementById('input-container');
+            const tabLink = document.getElementById('tab-link');
+            const tabFile = document.getElementById('tab-file');
+
+            if(m === 'file') {
+                container.innerHTML = `<input type="file" id="item-file" class="w-full input-style mb-4 text-xs">`;
+                tabFile.className = 'flex-1 py-2 rounded-md text-xs font-bold bg-white text-maroon shadow-sm';
+                tabLink.className = 'flex-1 py-2 rounded-md text-xs font-medium text-stone-500';
+            } else {
+                container.innerHTML = `<input type="text" id="item-url" placeholder="أدخل الرابط" class="w-full input-style mb-4">`;
+                tabLink.className = 'flex-1 py-2 rounded-md text-xs font-bold bg-white text-maroon shadow-sm';
+                tabFile.className = 'flex-1 py-2 rounded-md text-xs font-medium text-stone-500';
+            }
+        };
+
+        window.checkPassword = () => {
+            if(document.getElementById('password-input').value === '1447q@') {
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('app-screen').classList.remove('hidden');
+                initFirestore();
+            } else {
+                document.getElementById('error-msg').classList.remove('hidden');
+            }
+        };
+
+        const initFirestore = async () => {
+            await signInAnonymously(auth);
+            const q = query(collection(db, 'artifacts', appId, 'items'), orderBy('timestamp', 'desc'));
+            onSnapshot(q, (snapshot) => {
+                const lists = {
+                    'بطاقات قياس': document.getElementById('list-بطاقات قياس'),
+                    'كشف حضور اللجنة': document.getElementById('list-كشف حضور اللجنة'),
+                    'نتائج اختبار قياس': document.getElementById('list-نتائج اختبار قياس'),
+                    'إضافة أخرى': document.getElementById('list-إضافة أخرى')
+                };
+                Object.values(lists).forEach(l => l.innerHTML = '');
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const div = document.createElement('div');
+                    div.className = 'flex justify-between items-center bg-stone-50 p-2 rounded-md border border-stone-100 hover:border-maroon transition-colors group';
+                    div.innerHTML = `
+                        <a href="${data.url}" target="_blank" class="text-maroon text-sm font-medium truncate flex-1 px-2 hover:underline">${data.title}</a>
+                        <button onclick="window.deleteItem('${docSnap.id}')" class="text-stone-300 hover:text-red-400 p-1">✕</button>
+                    `;
+                    if(lists[data.category]) lists[data.category].appendChild(div);
+                });
+            });
+        };
+
+        window.openModal = (cat) => { currentCategory = cat; document.getElementById('modal').classList.remove('hidden'); };
+        window.closeModal = () => { document.getElementById('modal').classList.add('hidden'); };
+
+        window.saveItem = async () => {
+            const title = document.getElementById('item-title').value;
+            if(!title) return;
+
+            let url = '';
+            if(mode === 'link') {
+                url = document.getElementById('item-url').value;
+            } else {
+                const file = document.getElementById('item-file')?.files[0];
+                if(file) {
+                    const reader = new FileReader();
+                    reader.onload = async (e) => {
+                        url = e.target.result;
+                        await finalizeSave(title, url);
+                    };
+                    reader.readAsDataURL(file);
+                    return;
+                }
+            }
+            await finalizeSave(title, url);
+        };
+
+        const finalizeSave = async (title, url) => {
+            await addDoc(collection(db, 'artifacts', appId, 'items'), {
+                category: currentCategory, title, url, timestamp: Date.now()
+            });
+            document.getElementById('item-title').value = '';
+            window.closeModal();
+        };
+
+        window.deleteItem = async (id) => { await deleteDoc(doc(db, 'artifacts', appId, 'items', id)); };
+    </script>
+</body>
+</html>
